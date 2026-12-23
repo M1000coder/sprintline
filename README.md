@@ -1,12 +1,12 @@
 # Sprintline
 
-![Sprintline hero](assets/hero.png)
+![Sprintline hero](assets/hero.svg)
 
 **Plan at sprint speed.** A local-first issue & project studio — board, triage,
 list, insights and roadmap, with dependencies, checklists, saved views and
 bulk actions, in **one HTML file**. No server, no account, no tracking, no bill.
 
-![Sprintline logo](assets/logo.png)
+![Sprintline logo](assets/logo.svg)
 
 ## Why Sprintline
 
