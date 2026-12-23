@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprintline — Issue &amp; Project Studio</title><meta name="description" content="Local-first issue tracking with triage, dependencies, checklists, saved views, bulk actions, cycles and delivery analytics in one HTML file.">
+<meta property="og:title" content="Sprintline — Issue &amp; Project Studio"><meta property="og:description" content="Plan sprints at full speed. Board, triage, roadmap and insights — offline, private, free."><meta property="og:image" content="assets/social-preview.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="assets/social-preview.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="assets/logo.svg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0e1a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#0b0e1a;--panel:#12172b;--panel2:#171e36;--line:#263056;--text:#eef1ff;--muted:#9aa6cf;--acc:#7c6cff;--acc2:#22d3ee;--ok:#34d399;--warn:#fbbf24;--bad:#fb7185;--radius:14px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#2b2166,transparent),var(--bg);color:var(--text)}
+a{color:var(--acc2)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.top{display:flex;gap:14px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,14,26,.92);backdrop-filter:blur(10px);z-index:5;flex-wrap:wrap}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}.logo img{width:34px;height:34px}
+.logo small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.search{flex:1;min-width:200px;display:flex;gap:8px}.search input{flex:1}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-weight:650}.btn:hover{border-color:var(--acc)}
+.btn.primary{background:linear-gradient(135deg,var(--acc),#4f46e5);border:0;color:#fff}.btn.danger{color:var(--bad)}
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 65px)}
+aside{border-right:1px solid var(--line);padding:18px;background:rgba(18,23,43,.6)}aside h3{font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.nav button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:9px;color:var(--muted);font-weight:650}
+.nav button.active,.nav button:hover{background:var(--panel2);color:var(--text)}
+.proj{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;color:var(--muted);cursor:pointer}.proj:hover,.proj.active{background:var(--panel2);color:var(--text)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+main{padding:22px;min-width:0}.hero{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end}
+h1{margin:0;font-size:30px;letter-spacing:-.02em}.sub{color:var(--muted);margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.stat b{font-size:28px;display:block}.stat span{color:var(--muted);font-size:13px}
+.bar{height:8px;background:#0a0e20;border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.toolbar .sp{flex:1}
+.board{display:grid;grid-template-columns:repeat(4,minmax(230px,1fr));gap:14px;align-items:start;overflow-x:auto;padding-bottom:8px}
+.col{background:rgba(18,23,43,.75);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-height:200px}
+.col.over{outline:2px dashed var(--acc2)}.col h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between;margin:2px 2px 12px}
+.issue{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;cursor:grab}.issue:hover{border-color:var(--acc)}
+.issue h4{margin:0 0 6px;font-size:15px}.issue p{margin:0;color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.pill{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);font-weight:700}
+.p-Urgent{color:#fff;background:#e11d48;border:0}.p-High{color:var(--bad)}.p-Medium{color:var(--warn)}.p-Low{color:var(--ok)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+tr[data-id]{cursor:pointer}tr[data-id]:hover{background:var(--panel2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(680px,94vw);padding:0}dialog::backdrop{background:rgba(0,0,0,.65)}
+.form{padding:22px;display:grid;gap:12px}.form label{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:650}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+.comment{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;font-size:14px}
+.empty{color:var(--muted);text-align:center;padding:26px;border:1px dashed var(--line);border-radius:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:11px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:20}.toast.show{opacity:1}
+kbd{background:#0a0e20;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;font-size:12px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;color:#000;padding:8px;z-index:99}
+.heroBanner{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:16px;min-height:132px;background:linear-gradient(120deg,#241b5e,#0e2a4a)}.heroBanner img{position:absolute;top:0;right:0;width:36%;height:100%;object-fit:cover;object-position:right center;opacity:.95;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}.heroBanner .hb{position:relative;padding:20px;max-width:62%;text-shadow:0 2px 14px #000}
+@media(max-width:760px){.heroBanner img{width:100%;opacity:.07;-webkit-mask-image:none;mask-image:none}.heroBanner .hb{max-width:100%}}
+.risk{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:#3b1030;color:#fda4af;border:1px solid #9f1239}.heroBanner h2{margin:0 0 6px;font-size:24px}.heroBanner p{margin:0;color:#dbe4ff}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800}.b-blocked{background:#e11d48;color:#fff}.b-over{background:#f59e0b;color:#111}.b-arch{background:#475569;color:#fff}.col.overWip{outline:2px solid var(--bad)}.wip{color:var(--muted);font-size:11px}
+.bulkbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel2);border:1px solid var(--acc);border-radius:12px;padding:10px;margin:10px 0}
+.cmdItem{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px;color:var(--text)}.cmdItem:hover,.cmdItem:focus{background:var(--panel2)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{border-right:0}.stats{grid-template-columns:repeat(2,1fr)}.grid2,.f2{grid-template-columns:1fr}.board{grid-template-columns:repeat(4,250px)}}
+
+.navToggle{display:none;min-height:40px}.btn{min-height:38px}
+@media(max-width:900px){.navToggle{display:inline-flex;align-items:center}aside{display:none}aside.open{display:block}main{padding:16px}}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.top{padding:10px 12px}.search{order:3;flex-basis:100%}}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top">
+ <div class="logo"><img src="assets/logo.svg" alt=""><div>Sprintline<small>ISSUE &amp; PROJECT STUDIO</small></div></div>
+ <button class="btn navToggle" id="btnNav" aria-expanded="false" aria-controls="sidebar" aria-label="Toggle navigation menu">☰ Menu</button><div class="search"><label class="skip" for="q">Search issues</label><input id="q" type="search" placeholder="Search title, label, assignee…  ( / )" aria-label="Search issues"></div>
+ <button class="btn" id="btnImport">Import</button><button class="btn" id="btnImportCsv">Import CSV</button><button class="btn" id="btnExport">Export JSON</button>
+ <button class="btn primary" id="btnNew">+ New issue <kbd>N</kbd></button>
+ <input type="file" id="file" accept=".json,application/json" hidden aria-label="Import JSON file"><input type="file" id="fileCsv" accept=".csv,text/csv" hidden aria-label="Import issues CSV file">
+</header>
+<div class="layout">
+ <aside id="sidebar" aria-label="Workspace navigation">
+  <h3>Views</h3><nav class="nav" id="views">
+   <button data-view="board" class="active">▦ Board <span id="cBoard"></span></button>
+   <button data-view="list">☰ List <span id="cList"></span></button>
+   <button data-view="insights">◔ Insights</button>
+   <button data-view="roadmap">◇ Roadmap</button>
+   <button data-view="triage">◎ Triage <span id="cTriage"></span></button>
+  </nav>
+  <h3>Projects</h3><div id="projects"></div>
+  <button class="btn" id="btnProject" style="width:100%;margin-top:10px">+ Project</button>
+  <h3>Saved views</h3><div id="savedViews"></div><button class="btn" id="btnSaveView" style="width:100%;margin-top:8px">Save current view</button>
+  <h3>Cycle</h3><div class="card" style="padding:12px"><b id="cycleName"></b><div class="sub" id="cycleDates"></div><div class="bar"><i id="cycleBar"></i></div><div class="sub" id="cyclePct"></div></div>
+  <h3>Shortcuts</h3><p class="sub"><kbd>N</kbd> new · <kbd>/</kbd> search<br><kbd>B</kbd> board · <kbd>L</kbd> list<br><kbd>I</kbd> insights · <kbd>T</kbd> triage<br><kbd>Ctrl/⌘+K</kbd> command palette<br><kbd>Ctrl/⌘+Z</kbd> undo · <kbd>Esc</kbd> close</p>
+ </aside>
+ <main id="main" tabindex="-1">
+  <section class="heroBanner" aria-label="Sprintline overview"><img src="assets/hero-art.png" alt="" onerror="this.remove()"><div class="hb"><h2>Plan at sprint speed.</h2><p>Triage, dependencies, checklists, saved views and bulk actions — private and offline.</p><div class="toolbar"><button class="btn primary" id="btnPalette">⌘ Command palette</button><button class="btn" id="btnUndo">↩ Undo</button><button class="btn" id="btnArchiveDone">Archive done</button></div></div></section>
+  <div class="hero"><div><h1 id="title">Delivery board</h1><p class="sub" id="subtitle"></p></div>
+  <div class="toolbar" style="margin:0"><button class="btn" id="btnCSV">Export CSV</button><button class="btn" id="btnSeed">Reset demo</button></div></div>
+  <section class="stats" aria-label="Key statistics" id="stats"></section>
+  <div class="toolbar" role="search" aria-label="Filters">
+   <select id="fStatus" aria-label="Filter by status"><option value="">All statuses</option></select>
+   <select id="fPriority" aria-label="Filter by priority"><option value="">All priorities</option></select>
+   <select id="fAssignee" aria-label="Filter by assignee"><option value="">All assignees</option></select>
+   <select id="fLabel" aria-label="Filter by label"><option value="">All labels</option></select>
+   <select id="sort" aria-label="Sort issues"><option value="updated">Recently updated</option><option value="priority">Priority</option><option value="due">Due date</option><option value="estimate">Estimate</option><option value="title">Title A–Z</option></select>
+   <label class="sub"><input type="checkbox" id="showArchived"> Show archived</label><span class="sp"></span><span class="sub" id="count" role="status"></span>
+  </div>
+  <section id="content" aria-live="polite"></section>
+ </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><form method="dialog" class="form" id="form">
+ <h2 id="dlgTitle" style="margin:0">Issue</h2><input type="hidden" id="iId">
+ <label>Title<input id="iTitle" required maxlength="140" placeholder="Clear, outcome-focused title"></label>
+ <label>Description<textarea id="iDesc" rows="4" placeholder="Context, acceptance criteria, links…"></textarea></label>
+ <div class="f2">
+  <label>Status<select id="iStatus"></select></label><label>Priority<select id="iPriority"></select></label>
+  <label>Project<select id="iProject"></select></label><label>Assignee<input id="iAssignee" placeholder="e.g. Alex"></label>
+  <label>Labels (comma separated)<input id="iLabels" placeholder="bug, api"></label>
+  <label>Estimate (points)<input id="iEstimate" type="number" min="0" max="100" step="0.5"></label>
+  <label>Due date<input id="iDue" type="date"></label>
+  <label>Cycle<select id="iCycle"><option>Current</option><option>Next</option><option>Backlog</option></select></label>
+ </div>
+ <label>Checklist — one item per line, prefix [x] when done<textarea id="iChecklist" rows="3" placeholder="[x] Design approved&#10;[ ] Tests written"></textarea></label>
+ <label>Blocked by<select id="iBlockedBy"><option value="">Not blocked</option></select></label>
+ <div id="commentsWrap"><h3 style="margin:6px 0">Activity &amp; comments</h3><div id="comments"></div>
+ <div style="display:flex;gap:8px"><input id="commentText" placeholder="Add a comment…" style="flex:1" aria-label="Add a comment"><button type="button" class="btn" id="btnComment">Comment</button></div></div>
+ <div class="actions"><button type="button" class="btn" id="btnDuplicate">Duplicate</button><button type="button" class="btn" id="btnArchive">Archive</button><button type="button" class="btn danger" id="btnDelete">Delete</button><span style="flex:1"></span>
+ <button type="button" class="btn" id="btnCancel">Cancel</button><button type="submit" class="btn primary">Save issue</button></div>
+</form></dialog>
+<dialog id="cmdDlg" aria-labelledby="cmdTitle"><div class="form"><h2 id="cmdTitle" style="margin:0">Command palette</h2>
+<input id="cmdQ" placeholder="Jump to an issue, project or view…" aria-label="Command palette search"><div id="cmdList" role="listbox"></div>
+<div class="actions"><button class="btn" id="cmdClose">Close</button></div></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const KEY="sprintline.v1", STATUSES=["Todo","In Progress","In Review","Done"], PRIOS=["Urgent","High","Medium","Low"];
+const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2,9), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function seed(){const now=Date.now(),d=n=>new Date(now+n*864e5).toISOString().slice(0,10);
+ return {projects:[{id:"p1",name:"Aurora Platform",color:"#7c6cff",goal:"Ship the new customer platform"},{id:"p2",name:"Mobile App",color:"#22d3ee",goal:"Offline-first mobile experience"},{id:"p3",name:"Growth",color:"#34d399",goal:"Activation experiments"}],
+ cycle:{name:"Cycle 24",start:d(-4),end:d(9)},savedViews:[{id:"v1",name:"Urgent & high",view:"board",q:"",status:"",priority:"High",assignee:"",label:"",sort:"priority",project:""}],wip:{"Todo":8,"In Progress":4,"In Review":3,"Done":99},
+ issues:[
+  ["Design onboarding flow","Three-step flow with progress, empty states and keyboard support.","In Progress","High","p1","Maya",["design","ux"],5,d(2)],
+  ["Fix session refresh race","Session refresh can fire twice and log users out. Add a mutex + regression test.","Todo","Urgent","p1","Alex",["bug","auth"],3,d(1)],
+  ["Offline sync engine","Queue mutations locally, replay with conflict resolution.","In Review","High","p2","Sam",["mobile","sync"],8,d(4)],
+  ["Pricing page experiment","A/B test annual-first pricing with clear savings copy.","Todo","Medium","p3","Maya",["growth"],2,d(7)],
+  ["Audit log export","CSV/JSON export with filters and signed download links.","Done","Medium","p1","Alex",["api","security"],5,d(-1)],
+  ["Push notification preferences","Granular toggles per category, quiet hours.","In Progress","Medium","p2","Sam",["mobile"],3,d(5)],
+  ["Search relevance tuning","Boost recent + exact-title matches; measure click-through.","Todo","Low","p1","Jordan",["search"],3,d(10)],
+  ["Referral landing v2","Personalised invite page with social proof.","Done","High","p3","Jordan",["growth","design"],5,d(-2)],
+  ["Accessibility pass: dialogs","Focus trap, labels, contrast AA across modals.","In Review","High","p1","Maya",["a11y"],2,d(3)],
+ ].map((a,i)=>({id:"i"+(i+1),title:a[0],desc:a[1],status:a[2],priority:a[3],project:a[4],assignee:a[5],labels:a[6],estimate:a[7],due:a[8],cycle:"Current",created:now-i*864e5,updated:now-i*36e5,comments:i%3?[]:[{author:"Maya",text:"Scoped and ready — acceptance criteria added.",at:now-864e5}],checklist:i===0?[{text:"Wireframes approved",done:true},{text:"Empty states",done:true},{text:"Keyboard pass",done:false}]:[],blockedBy:i===2?"i1":"",archived:false,history:[{text:"Created",at:now-i*864e5}]}))};}
+const SAFE_ID=/^[A-Za-z0-9_-]{1,64}$/, HEX=/^#[0-9a-fA-F]{6}$/;
+const str=(v,n=500)=>String(v??"").slice(0,n), num=(v,a,b)=>Math.min(b,Math.max(a,Number(v)||0));
+function csvCell(v){let t=String(v??""); if(/^[=+\-@\t\r]/.test(t))t="'"+t; return '"'+t.replace(/"/g,'""')+'"';}
+function normalizeState(d){
+ if(!d||typeof d!=="object"||!Array.isArray(d.projects)||!Array.isArray(d.issues))throw new Error("bad shape");
+ const seen=new Set(), id=v=>{let x=SAFE_ID.test(v||"")?v:uid(); while(seen.has(x))x=uid(); seen.add(x); return x;};
+ const projects=d.projects.slice(0,200).map(p=>({id:id(p?.id),name:str(p?.name,120)||"Untitled project",goal:str(p?.goal,300),color:HEX.test(p?.color||"")?p.color:"#7c6cff"}));
+ if(!projects.length)projects.push({id:"p1",name:"My project",goal:"",color:"#7c6cff"});
+ const pids=new Set(projects.map(p=>p.id));
+ const issues=d.issues.slice(0,5000).map(i=>({id:id(i?.id),title:str(i?.title,140)||"Untitled issue",desc:str(i?.desc,5000),
+  status:STATUSES.includes(i?.status)?i.status:"Todo",priority:PRIOS.includes(i?.priority)?i.priority:"Medium",
+  project:pids.has(i?.project)?i.project:projects[0].id,assignee:str(i?.assignee,80),
+  labels:Array.isArray(i?.labels)?i.labels.slice(0,20).map(x=>str(x,40)).filter(Boolean):[],
+  estimate:num(i?.estimate,0,100),due:/^\d{4}-\d{2}-\d{2}$/.test(i?.due||"")?i.due:"",
+  cycle:["Current","Next","Backlog"].includes(i?.cycle)?i.cycle:"Current",
+  created:num(i?.created,0,4102444800000)||Date.now(),updated:num(i?.updated,0,4102444800000)||Date.now(),
+  comments:Array.isArray(i?.comments)?i.comments.slice(-200).map(c=>({author:str(c?.author,80)||"You",text:str(c?.text,2000),at:num(c?.at,0,4102444800000)||Date.now()})):[],
+  checklist:Array.isArray(i?.checklist)?i.checklist.slice(0,100).map(c=>({text:str(c?.text,200),done:!!c?.done})).filter(c=>c.text):[],
+  blockedBy:SAFE_ID.test(i?.blockedBy||"")?i.blockedBy:"",archived:!!i?.archived,
+  history:Array.isArray(i?.history)?i.history.slice(-100).map(h=>({text:str(h?.text,200),at:num(h?.at,0,4102444800000)||Date.now()})):[]}));
+ const iids=new Set(issues.map(i=>i.id)); issues.forEach(i=>{if(i.blockedBy===i.id||!iids.has(i.blockedBy))i.blockedBy=""});
+ // break dependency cycles (A blocked by B blocked by A can never start)
+ issues.forEach(i=>{const seen=new Set([i.id]);let cur=i;while(cur.blockedBy){if(seen.has(cur.blockedBy)){i.blockedBy="";break;}seen.add(cur.blockedBy);cur=issues.find(x=>x.id===cur.blockedBy)||{blockedBy:""};}});
+ const wip={}; STATUSES.forEach(st=>wip[st]=Math.round(num(d.wip?.[st],0,999))||99);
+ return {projects,issues,wip,
+  cycle:{name:str(d.cycle?.name,80)||"Current cycle",start:/^\d{4}-\d{2}-\d{2}$/.test(d.cycle?.start||"")?d.cycle.start:"",end:/^\d{4}-\d{2}-\d{2}$/.test(d.cycle?.end||"")?d.cycle.end:""},
+  savedViews:Array.isArray(d.savedViews)?d.savedViews.slice(0,50).map(v=>({id:id(v?.id),name:str(v?.name,80)||"View",view:["board","list","insights","roadmap","triage"].includes(v?.view)?v.view:"board",q:str(v?.q,200),status:STATUSES.includes(v?.status)?v.status:"",priority:PRIOS.includes(v?.priority)?v.priority:"",assignee:str(v?.assignee,80),label:str(v?.label,40),sort:str(v?.sort,30)||"updated",project:pids.has(v?.project)?v.project:""})):[]};
+}
+let state; try{state=normalizeState(JSON.parse(localStorage.getItem(KEY)))}catch{state=seed()}
+let view="board", projectFilter="", selected=new Set(), undoStack=[];
+let quotaWarned=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){if(!quotaWarned){quotaWarned=true;setTimeout(()=>toast("Storage full — export JSON now to keep a backup"),50)}}};
+function pushUndo(label){undoStack.push({label,snap:JSON.stringify(state)}); if(undoStack.length>30)undoStack.shift();}
+function undo(){const u=undoStack.pop(); if(!u)return toast("Nothing to undo"); state=normalizeState(JSON.parse(u.snap)); selected.clear(); save(); render(); toast("Undid: "+u.label);}
+const isBlocked=i=>{if(!i.blockedBy)return false;const b=state.issues.find(x=>x.id===i.blockedBy);return !!b&&b.status!=="Done"&&!b.archived;};
+const isOverdue=i=>i.due&&i.due<new Date().toISOString().slice(0,10)&&i.status!=="Done"&&!i.archived;
+function triageList(){return state.issues.filter(i=>!i.archived&&i.status!=="Done"&&(i.priority==="Urgent"||isOverdue(i)||!i.assignee||isBlocked(i)||riskScore(i).score>=45)).sort((a,b)=>riskScore(b).score-riskScore(a).score);}
+
+// ---- delivery risk / dependency / duplicate / burndown engines (pure, tested) ----
+function riskScore(i,now=Date.now()){if(i.archived||i.status==="Done")return{score:0,reasons:[]};
+ let score=0;const reasons=[],today=new Date(now).toISOString().slice(0,10);
+ const pr={Urgent:34,High:20,Medium:8,Low:2}[i.priority]||0;score+=pr;if(pr>=20)reasons.push(i.priority+" priority");
+ if(i.due&&i.due<today){const d=Math.round((Date.parse(today)-Date.parse(i.due))/864e5);score+=Math.min(40,14+d*4);reasons.push(d+"d overdue");}
+ else if(i.due){const d=Math.round((Date.parse(i.due)-Date.parse(today))/864e5);if(d<=2){score+=16;reasons.push("due in "+d+"d");}else if(d<=5){score+=7;reasons.push("due in "+d+"d");}}
+ if(isBlocked(i)){score+=18;reasons.push("blocked");}
+ const blocks=state.issues.filter(x=>x.blockedBy===i.id&&x.status!=="Done"&&!x.archived).length;
+ if(blocks){score+=Math.min(15,blocks*6);reasons.push("blocks "+blocks+" issue"+(blocks>1?"s":""));}
+ if(!i.assignee){score+=12;reasons.push("unassigned");}
+ const stale=Math.floor((now-(i.updated||now))/864e5);if(stale>7){score+=Math.min(14,stale);reasons.push("stale "+stale+"d");}
+ const cl=i.checklist||[];if(cl.length&&cl.some(c=>!c.done)&&i.status==="In Review"){score+=8;reasons.push("checklist open in review");}
+ if((+i.estimate||0)>=8){score+=6;reasons.push("large estimate");}
+ return{score:Math.min(100,score),reasons};}
+function wouldCreateCycle(issueId,blockerId){if(!blockerId)return false;if(issueId===blockerId)return true;
+ const seen=new Set();let cur=state.issues.find(x=>x.id===blockerId);
+ while(cur){if(cur.id===issueId)return true;if(seen.has(cur.id))return true;seen.add(cur.id);
+  cur=cur.blockedBy?state.issues.find(x=>x.id===cur.blockedBy):null;}return false;}
+function criticalPath(){let best={points:0,chain:[]};
+ const memo=new Map();
+ const walk=(i,seen)=>{if(memo.has(i.id))return memo.get(i.id);
+  if(seen.has(i.id))return{points:0,chain:[]};seen.add(i.id);
+  const b=i.blockedBy?state.issues.find(x=>x.id===i.blockedBy):null;
+  const sub=b&&b.status!=="Done"?walk(b,seen):{points:0,chain:[]};
+  const r={points:(+i.estimate||0)+sub.points,chain:[...sub.chain,i]};memo.set(i.id,r);return r;};
+ state.issues.filter(i=>!i.archived&&i.status!=="Done").forEach(i=>{const r=walk(i,new Set());
+  if(r.points>best.points)best=r;});
+ return best;}
+const titleTokens=t=>new Set(String(t||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>2));
+function duplicateCandidates(threshold=0.55){const out=[],list=state.issues.filter(i=>!i.archived);
+ for(let a=0;a<list.length;a++)for(let b=a+1;b<list.length;b++){
+  const A=titleTokens(list[a].title),B=titleTokens(list[b].title);if(!A.size||!B.size)continue;
+  const inter=[...A].filter(x=>B.has(x)).length,sim=inter/(A.size+B.size-inter);
+  if(sim>=threshold)out.push({a:list[a],b:list[b],similarity:Math.round(sim*100)/100});}
+ return out.sort((x,y)=>y.similarity-x.similarity);}
+function completedAt(i){if(i.status!=="Done")return null;
+ const h=(i.history||[]).filter(x=>/done/i.test(x.text)).at(-1);return h?h.at:(i.updated||null);}
+function burndownSeries(){const start=state.cycle.start,end=state.cycle.end;
+ if(!start||!end||end<start)return[];
+ const total=state.issues.filter(i=>!i.archived).reduce((a,i)=>a+(+i.estimate||0),0);
+ const days=Math.min(62,Math.round((Date.parse(end)-Date.parse(start))/864e5)+1),out=[];
+ for(let d=0;d<days;d++){const day=new Date(Date.parse(start)+d*864e5).toISOString().slice(0,10);
+  const donePts=state.issues.filter(i=>!i.archived&&completedAt(i)&&new Date(completedAt(i)).toISOString().slice(0,10)<=day)
+   .reduce((a,i)=>a+(+i.estimate||0),0);
+  out.push({day,remaining:Math.max(0,total-donePts),ideal:days>1?Math.round(total*(1-d/(days-1))*10)/10:0});}
+ return out;}
+function parseCSV(text){const rows=[];let row=[],cur="",q=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+  else if(ch==='"')q=true;else if(ch===","){row.push(cur);cur="";}
+  else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(cur);cur="";if(row.some(c=>c.trim()!==""))rows.push(row);row=[];}
+  else cur+=ch;}
+ row.push(cur);if(row.some(c=>c.trim()!==""))rows.push(row);return rows;}
+function csvToIssues(text){const rows=parseCSV(String(text).slice(0,2000000));
+ if(rows.length<2)throw new Error("CSV needs a header row plus data");
+ const head=rows[0].map(h=>h.trim().toLowerCase());
+ const col=n=>head.indexOf(n);if(col("title")<0)throw new Error("CSV needs a title column");
+ const out=[];
+ for(const r of rows.slice(1,1001)){const get=n=>{const i=col(n);return i>=0?String(r[i]||"").trim():"";};
+  if(!get("title"))continue;
+  let proj=state.projects.find(p=>p.name.toLowerCase()===get("project").toLowerCase());
+  out.push({title:get("title").slice(0,140),desc:get("desc")||get("description"),
+   status:STATUSES.find(x=>x.toLowerCase()===get("status").toLowerCase())||"Todo",
+   priority:PRIOS.find(x=>x.toLowerCase()===get("priority").toLowerCase())||"Medium",
+   project:proj?proj.id:(state.projects[0]?.id||""),projectName:get("project"),
+   assignee:get("assignee"),labels:get("labels").split(/[;|]/).map(x=>x.trim()).filter(Boolean),
+   estimate:Math.min(100,Math.max(0,+get("estimate")||0)),
+   due:/^\d{4}-\d{2}-\d{2}$/.test(get("due"))?get("due"):""});}
+ return out;}
+function logHist(i,text){i.history=i.history||[]; i.history.push({text,at:Date.now()}); i.history=i.history.slice(-100);}
+const proj=id=>state.projects.find(p=>p.id===id);
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+function download(name,text,type="application/json"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function filtered(){const q=$("#q").value.trim().toLowerCase();
+ let list=state.issues.filter(i=>($("#showArchived")?.checked||!i.archived)&&(!projectFilter||i.project===projectFilter)
+  &&(!$("#fStatus").value||i.status===$("#fStatus").value)&&(!$("#fPriority").value||i.priority===$("#fPriority").value)
+  &&(!$("#fAssignee").value||i.assignee===$("#fAssignee").value)&&(!$("#fLabel").value||i.labels.includes($("#fLabel").value))
+  &&(!q||(i.title+" "+i.desc+" "+i.assignee+" "+i.labels.join(" ")+" "+(i.checklist||[]).map(c=>c.text).join(" ")).toLowerCase().includes(q)));
+ const s=$("#sort").value,pr={Urgent:0,High:1,Medium:2,Low:3};
+ list.sort((a,b)=>s==="priority"?pr[a.priority]-pr[b.priority]:s==="due"?(a.due||"9999").localeCompare(b.due||"9999"):s==="estimate"?b.estimate-a.estimate:s==="title"?a.title.localeCompare(b.title):b.updated-a.updated);
+ return list;}
+function fillFilters(){const keep=(el,vals,all)=>{const v=el.value;el.innerHTML=`<option value="">${all}</option>`+vals.map(x=>`<option>${esc(x)}</option>`).join("");el.value=v};
+ keep($("#fStatus"),STATUSES,"All statuses");keep($("#fPriority"),PRIOS,"All priorities");
+ keep($("#fAssignee"),[...new Set(state.issues.map(i=>i.assignee).filter(Boolean))].sort(),"All assignees");
+ keep($("#fLabel"),[...new Set(state.issues.flatMap(i=>i.labels))].sort(),"All labels");
+ $("#iStatus").innerHTML=STATUSES.map(x=>`<option>${x}</option>`).join("");
+ $("#iPriority").innerHTML=PRIOS.map(x=>`<option>${x}</option>`).join("");
+ $("#iProject").innerHTML=state.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+ const cur=$("#iId").value; $("#iBlockedBy").innerHTML='<option value="">Not blocked</option>'+state.issues.filter(i=>i.id!==cur&&!i.archived).map(i=>`<option value="${i.id}">${esc(i.title)}</option>`).join("");}
+function renderStats(){const all=state.issues,done=all.filter(i=>i.status==="Done"),pts=all.reduce((s,i)=>s+(+i.estimate||0),0),dpts=done.reduce((s,i)=>s+(+i.estimate||0),0);
+ const overdue=all.filter(i=>i.due&&i.due<new Date().toISOString().slice(0,10)&&i.status!=="Done").length;
+ const pct=pts?Math.round(dpts/pts*100):0;
+ $("#stats").innerHTML=[[all.length,"Total issues",100],[done.length+" / "+all.length,"Completed",all.length?done.length/all.length*100:0],[dpts+" / "+pts+" pts","Points delivered · "+pct+"%",pct],[overdue,"Overdue",overdue?100:0]]
+  .map(x=>`<div class="card stat"><b>${x[0]}</b><span>${x[1]}</span><div class="bar"><i style="width:${x[2]}%"></i></div></div>`).join("");
+ $("#cycleName").textContent=state.cycle.name;$("#cycleDates").textContent=state.cycle.start+" → "+state.cycle.end;
+ $("#cycleBar").style.width=pct+"%";$("#cyclePct").textContent=pct+"% of points complete";
+ $("#cBoard").textContent=$("#cList").textContent=all.filter(i=>!i.archived).length; const ct=$("#cTriage"); if(ct)ct.textContent=triageList().length;}
+function renderProjects(){$("#projects").innerHTML=`<div class="proj ${!projectFilter?"active":""}" data-proj="" tabindex="0" role="button"><span class="dot" style="background:#fff"></span>All projects</div>`+
+ state.projects.map(p=>`<div class="proj ${projectFilter===p.id?"active":""}" data-proj="${p.id}" tabindex="0" role="button"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}<span style="margin-left:auto">${state.issues.filter(i=>i.project===p.id).length}</span></div>`).join("");
+ document.querySelectorAll("[data-proj]").forEach(el=>{const go=()=>{projectFilter=el.dataset.proj;render()};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter")go()}});}
+function renderSavedViews(){const el=$("#savedViews"); if(!el)return;
+ el.innerHTML=(state.savedViews||[]).map(v=>`<div class="proj" data-sv="${v.id}" tabindex="0" role="button"><span>★</span>${esc(v.name)}<button class="btn" data-svdel="${v.id}" aria-label="Delete saved view ${esc(v.name)}" style="margin-left:auto;padding:2px 8px">✕</button></div>`).join("")||'<p class="sub">No saved views yet</p>';
+ el.querySelectorAll("[data-sv]").forEach(n=>n.onclick=e=>{if(e.target.closest("[data-svdel]"))return; const v=state.savedViews.find(x=>x.id===n.dataset.sv); if(!v)return;
+  view=v.view; projectFilter=v.project; $("#q").value=v.q; render(); $("#fStatus").value=v.status; $("#fPriority").value=v.priority; $("#fAssignee").value=v.assignee; $("#fLabel").value=v.label; $("#sort").value=v.sort; render(); toast("View: "+v.name);});
+ el.querySelectorAll("[data-svdel]").forEach(b=>b.onclick=()=>{pushUndo("delete saved view"); state.savedViews=state.savedViews.filter(x=>x.id!==b.dataset.svdel); save(); render();});}
+const card=i=>`<article class="issue" draggable="true" data-id="${i.id}" tabindex="0" aria-label="${esc(i.title)}">
+ <h4>${esc(i.title)}</h4><p>${esc(i.desc)}</p><div class="meta"><span class="pill p-${i.priority}">${i.priority}</span>
+ <span class="pill">${esc(proj(i.project)?.name||"—")}</span>${i.labels.map(l=>`<span class="pill">#${esc(l)}</span>`).join("")}
+ <span class="pill">◉ ${esc(i.assignee||"Unassigned")}</span><span class="pill">${i.estimate||0} pts</span>${i.due?`<span class="pill">📅 ${i.due}</span>`:""}
+ ${(i.checklist||[]).length?`<span class="pill">☑ ${i.checklist.filter(c=>c.done).length}/${i.checklist.length}</span>`:""}
+ ${(()=>{const r=riskScore(i);return r.score>=45?`<span class="risk" title="${esc(r.reasons.join(", "))}">Risk ${r.score}</span>`:""})()}${state.issues.some(x=>x.blockedBy===i.id&&x.status!=="Done")?'<span class="pill">⛓ blocks '+state.issues.filter(x=>x.blockedBy===i.id&&x.status!=="Done").length+'</span>':""}${isBlocked(i)?'<span class="badge b-blocked">Blocked</span>':""}${isOverdue(i)?'<span class="badge b-over">Overdue</span>':""}${i.archived?'<span class="badge b-arch">Archived</span>':""}</div></article>`;
+function bindCards(scope){scope.querySelectorAll("[data-id]").forEach(el=>{
+ el.addEventListener("click",()=>openIssue(el.dataset.id));
+ el.addEventListener("keydown",e=>{if(e.key==="Enter")openIssue(el.dataset.id)});
+ el.addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain",el.dataset.id));});}
+function render(){fillFilters();renderStats();renderProjects();renderSavedViews();
+ const list=filtered();$("#count").textContent=list.length+" issue"+(list.length===1?"":"s");
+ $("#title").textContent={board:"Delivery board",list:"Issue list",insights:"Delivery insights",roadmap:"Roadmap",triage:"Triage queue"}[view];
+ $("#subtitle").textContent=(projectFilter?proj(projectFilter).name+" · "+proj(projectFilter).goal:"All projects")+" · stored only in your browser";
+ document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ const c=$("#content");
+ if(view==="board"){c.innerHTML=`<div class="board">${STATUSES.map(s=>{const items=list.filter(i=>i.status===s);
+   return `<section class="col ${items.length>(state.wip?.[s]??99)?"overWip":""}" data-status="${s}" aria-label="${s}"><h2>${s}<span>${items.length} <span class="wip">/ WIP ${state.wip?.[s]??"∞"}</span></span></h2>${items.map(card).join("")||'<div class="empty">Drop issues here</div>'}</section>`}).join("")}</div>`;
+  c.querySelectorAll(".col").forEach(col=>{col.ondragover=e=>{e.preventDefault();col.classList.add("over")};col.ondragleave=()=>col.classList.remove("over");
+   col.ondrop=e=>{e.preventDefault();col.classList.remove("over");const it=state.issues.find(i=>i.id===e.dataTransfer.getData("text/plain"));
+    if(it&&it.status!==col.dataset.status){pushUndo("move issue");it.status=col.dataset.status;it.updated=Date.now();logHist(it,"Moved to "+it.status);save();render();
+     toast(isBlocked(it)&&it.status==="Done"?"⚠ Done while blocked — check its dependency":"Moved to "+it.status+" — Ctrl+Z to undo")}}});}
+ else if(view==="list"){c.innerHTML=list.length?`${selected.size?`<div class="bulkbar" role="region" aria-label="Bulk actions"><b>${selected.size} selected</b>
+   <select id="bulkStatus" aria-label="Bulk status">${STATUSES.map(x=>`<option>${x}</option>`).join("")}</select>
+   <button class="btn" id="bulkApply">Apply status</button><button class="btn" id="bulkArchive">Archive</button>
+   <button class="btn danger" id="bulkDelete">Delete</button><button class="btn" id="bulkClear">Clear</button></div>`:""}
+  <div class="card" style="padding:4px 14px;overflow-x:auto"><table><thead><tr><th><span class="skip">Select</span></th><th>Title</th><th>Status</th><th>Priority</th><th>Project</th><th>Assignee</th><th>Pts</th><th>Due</th></tr></thead><tbody>
+  ${list.map(i=>`<tr data-id="${i.id}" tabindex="0"><td><input type="checkbox" data-sel="${i.id}" ${selected.has(i.id)?"checked":""} aria-label="Select ${esc(i.title)}"></td><td><b>${esc(i.title)}</b> ${isBlocked(i)?'<span class="badge b-blocked">Blocked</span>':""}</td><td>${i.status}</td><td><span class="pill p-${i.priority}">${i.priority}</span></td><td>${esc(proj(i.project)?.name||"")}</td><td>${esc(i.assignee)}</td><td>${i.estimate}</td><td>${i.due||"—"}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No issues match. Adjust filters or press N to create one.</div>';}
+ else if(view==="insights"){const by=(fn)=>{const m={};state.issues.forEach(i=>{const k=fn(i);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const block=(t,rows)=>`<div class="card"><h3 style="margin-top:0">${t}</h3>${rows.map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${v}</b></div><div class="bar"><i style="width:${state.issues.length?v/state.issues.length*100:0}%"></i></div>`).join("")||'<p class="sub">No data</p>'}</div>`;
+  const velocity=state.issues.filter(i=>i.status==="Done").reduce((s,i)=>s+(+i.estimate||0),0);
+  c.innerHTML=`<div class="grid2">${block("By status",by(i=>i.status))}${block("By priority",by(i=>i.priority))}${block("Workload by assignee",by(i=>i.assignee||"Unassigned"))}${block("By project",by(i=>proj(i.project)?.name||"—"))}</div>
+  ${(()=>{const rem=state.issues.filter(i=>!i.archived&&i.status!=="Done").reduce((a,i)=>a+(+i.estimate||0),0);
+   const days=state.cycle.end?Math.max(0,Math.ceil((new Date(state.cycle.end)-Date.now())/864e5)):0;
+   const doneI=state.issues.filter(i=>i.status==="Done");
+   const cycleDays=doneI.length?(doneI.reduce((a,i)=>a+Math.max(0,(i.updated-i.created)/864e5),0)/doneI.length).toFixed(1):"—";
+   const stale=state.issues.filter(i=>!i.archived&&i.status!=="Done"&&Date.now()-i.updated>7*864e5).length;
+   return `<div class="grid2" style="margin-top:14px"><div class="card"><h3 style="margin-top:0">Cycle forecast</h3>
+   <p class="sub">${rem} points remaining · ${days} day(s) left · need <b>${days?(rem/days).toFixed(1):rem} pts/day</b> to finish on time.</p>
+   <p class="sub">Average time to done: ${cycleDays} day(s) · Stale (&gt;7 days untouched): ${stale}</p></div>
+   <div class="card"><h3 style="margin-top:0">WIP limits</h3>${STATUSES.map(st=>`<div class="row"><span>${st}</span><span><input type="number" min="0" max="999" value="${state.wip?.[st]??99}" data-wip="${st}" style="width:76px" aria-label="WIP limit for ${st}"></span></div>`).join("")}
+   <p class="sub">Columns over their limit get a red outline on the board.</p></div></div>`;})()}
+  ${(()=>{const top=state.issues.filter(i=>!i.archived&&i.status!=="Done").map(i=>({i,r:riskScore(i)})).sort((a,b)=>b.r.score-a.r.score).slice(0,5);
+  const cp=criticalPath(),dups=duplicateCandidates(),bd=burndownSeries();
+  const pts=bd.map((d,ix)=>`${bd.length>1?ix/(bd.length-1)*560:0},${110-(bd[0]?.remaining?d.remaining/bd[0].remaining*100:0)}`).join(" ");
+  const ideal=bd.map((d,ix)=>`${bd.length>1?ix/(bd.length-1)*560:0},${110-(bd[0]?.remaining?d.ideal/bd[0].remaining*100:0)}`).join(" ");
+  return `<div class="grid2" style="margin-top:14px"><div class="card"><h3 style="margin-top:0">Risk radar</h3>
+  ${top.map(({i,r})=>`<div class="row"><span>${esc(i.title)}<br><span class="sub">${esc(r.reasons.join(" · ")||"low risk")}</span></span><b>${r.score}</b></div>`).join("")||'<p class="sub">No open issues.</p>'}
+  <p class="sub">Score = priority + overdue/due-soon + blocked/blocks-others + unassigned + staleness + size, capped at 100.</p></div>
+  <div class="card"><h3 style="margin-top:0">Critical path &amp; duplicates</h3>
+  <p class="sub">${cp.chain.length?`<b>${cp.points} pts</b> — ${cp.chain.map(i=>esc(i.title)).join(" → ")}`:"No dependency chain yet. Set “Blocked by” on an issue."}</p>
+  ${dups.length?dups.slice(0,4).map(d=>`<div class="row"><span>Possible duplicate: ${esc(d.a.title)} ≈ ${esc(d.b.title)}</span><b>${Math.round(d.similarity*100)}%</b></div>`).join(""):'<p class="sub">No likely duplicate titles detected.</p>'}</div></div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Cycle burndown</h3>
+  ${bd.length?`<svg viewBox="0 0 560 120" width="100%" height="120" role="img" aria-label="Burndown: ${bd.at(-1).remaining} points remaining of ${bd[0].remaining}"><polyline points="${ideal}" fill="none" stroke="#64748b" stroke-dasharray="5 4" stroke-width="2"/><polyline points="${pts}" fill="none" stroke="#22d3ee" stroke-width="3"/></svg><p class="sub">${bd[0].day} → ${bd.at(-1).day} · ${bd.at(-1).remaining} pts remaining · dashed = ideal pace. Rebuilt from completion history.</p>`:'<p class="sub">Set cycle start/end dates to see the burndown.</p>'}</div>`;})()}
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Throughput</h3><p class="sub">${velocity} points completed in ${esc(state.cycle.name)}. Completion rate ${state.issues.length?Math.round(state.issues.filter(i=>i.status==="Done").length/state.issues.length*100):0}%.</p></div>`;}
+ else if(view==="triage"){const t=triageList();
+  c.innerHTML=`<p class="sub">Urgent, overdue, unassigned or blocked — clear this queue first. ${t.length} item(s).</p>`+
+  (t.length?`<div class="board" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${t.map(card).join("")}</div>`:'<div class="empty">Triage zero 🎉 Nothing urgent, overdue, unassigned or blocked.</div>');}
+ else{c.innerHTML=`<div class="grid2">${state.projects.map(p=>{const items=state.issues.filter(i=>i.project===p.id),done=items.filter(i=>i.status==="Done").length;
+   return `<div class="card"><div style="display:flex;gap:9px;align-items:center"><span class="dot" style="background:${p.color}"></span><h3 style="margin:0">${esc(p.name)}</h3></div>
+   <p class="sub">${esc(p.goal||"")}</p><div class="bar"><i style="width:${items.length?done/items.length*100:0}%"></i></div>
+   <p class="sub">${done}/${items.length} done · next: ${esc(items.find(i=>i.status!=="Done")?.title||"All complete 🎉")}</p></div>`}).join("")}</div>`;}
+ bindCards(c);
+ c.querySelectorAll("[data-sel]").forEach(cb=>{cb.onclick=e=>e.stopPropagation();cb.onchange=()=>{cb.checked?selected.add(cb.dataset.sel):selected.delete(cb.dataset.sel);render();};});
+ const bulk=(fn,label)=>{pushUndo(label); state.issues.filter(i=>selected.has(i.id)).forEach(fn); selected.clear(); save(); render(); toast(label+" done — Ctrl+Z to undo");};
+ if($("#bulkApply"))$("#bulkApply").onclick=()=>bulk(i=>{i.status=$("#bulkStatus").value;i.updated=Date.now();logHist(i,"Bulk status → "+i.status)},"Bulk status");
+ if($("#bulkArchive"))$("#bulkArchive").onclick=()=>bulk(i=>{i.archived=true;logHist(i,"Archived (bulk)")},"Bulk archive");
+ if($("#bulkDelete"))$("#bulkDelete").onclick=()=>{if(confirm("Delete "+selected.size+" issue(s)?")){pushUndo("bulk delete");state.issues=state.issues.filter(i=>!selected.has(i.id));state.issues.forEach(i=>{if(selected.has(i.blockedBy))i.blockedBy=""});selected.clear();save();render();toast("Deleted — Ctrl+Z to undo");}};
+ if($("#bulkClear"))$("#bulkClear").onclick=()=>{selected.clear();render();};
+ c.querySelectorAll("[data-wip]").forEach(inp=>inp.onchange=()=>{state.wip[inp.dataset.wip]=Math.max(0,Math.min(999,+inp.value||0));save();render();toast("WIP limit updated");});}
+function openIssue(id){const i=state.issues.find(x=>x.id===id);if(!i)return;fillFilters();
+ $("#dlgTitle").textContent="Edit issue";$("#iId").value=i.id;$("#iTitle").value=i.title;$("#iDesc").value=i.desc;
+ $("#iStatus").value=i.status;$("#iPriority").value=i.priority;$("#iProject").value=i.project;$("#iAssignee").value=i.assignee;
+ $("#iLabels").value=i.labels.join(", ");$("#iEstimate").value=i.estimate;$("#iDue").value=i.due||"";$("#iCycle").value=i.cycle||"Current";
+ $("#iChecklist").value=(i.checklist||[]).map(c=>(c.done?"[x] ":"[ ] ")+c.text).join("\n"); fillFilters(); $("#iBlockedBy").value=i.blockedBy||"";
+ $("#btnArchive").textContent=i.archived?"Unarchive":"Archive"; $("#btnDuplicate").style.display=""; $("#btnArchive").style.display="";
+ $("#btnDelete").style.display="";$("#commentsWrap").style.display="";
+ $("#comments").innerHTML=((i.history||[]).slice(-8).map(h=>`<div class="comment">🕘 ${esc(h.text)} <span class="sub">${new Date(h.at).toLocaleString()}</span></div>`).join(""))+(i.comments||[]).map(cm=>`<div class="comment"><b>${esc(cm.author)}</b> <span class="sub">${new Date(cm.at).toLocaleString()}</span><br>${esc(cm.text)}</div>`).join("")||'<p class="sub">No comments yet.</p>';
+ $("#dlg").showModal();$("#iTitle").focus();}
+function newIssue(){fillFilters();$("#form").reset();$("#iId").value="";$("#dlgTitle").textContent="New issue";
+ $("#btnDelete").style.display="none";$("#btnDuplicate").style.display="none";$("#btnArchive").style.display="none";$("#commentsWrap").style.display="none";$("#iChecklist").value="";
+ if(projectFilter)$("#iProject").value=projectFilter;$("#iEstimate").value=3;$("#dlg").showModal();$("#iTitle").focus();}
+$("#form").addEventListener("submit",e=>{e.preventDefault();const id=$("#iId").value;
+ const data={title:$("#iTitle").value.trim(),desc:$("#iDesc").value.trim(),status:$("#iStatus").value,priority:$("#iPriority").value,
+ project:$("#iProject").value,assignee:$("#iAssignee").value.trim(),labels:$("#iLabels").value.split(",").map(s=>s.trim()).filter(Boolean),
+ estimate:Math.min(100,Math.max(0,+$("#iEstimate").value||0)),due:$("#iDue").value,cycle:$("#iCycle").value,updated:Date.now(),
+ checklist:$("#iChecklist").value.split("\n").map(l=>l.trim()).filter(Boolean).slice(0,100).map(l=>({done:/^\[x\]/i.test(l),text:l.replace(/^\[[ x]\]\s*/i,"").slice(0,200)})).filter(c=>c.text),
+ blockedBy:$("#iBlockedBy").value};
+ if(wouldCreateCycle(id||"__new__",data.blockedBy)){alert("That dependency would create a cycle — pick a different blocker.");return;}
+ if(id){const it=state.issues.find(i=>i.id===id); if(it.status!==data.status)logHist(it,"Status "+it.status+" → "+data.status); Object.assign(it,data);}
+ else state.issues.unshift({id:uid(),created:Date.now(),comments:[],archived:false,history:[{text:"Created",at:Date.now()}],...data});
+ save();$("#dlg").close();render();toast(id?"Issue updated":"Issue created");});
+$("#btnComment").onclick=()=>{const i=state.issues.find(x=>x.id===$("#iId").value),t=$("#commentText").value.trim();
+ if(i&&t){i.comments=i.comments||[];i.comments.push({author:"You",text:t,at:Date.now()});i.updated=Date.now();save();$("#commentText").value="";openIssue(i.id);render();}};
+$("#btnDelete").onclick=()=>{if(confirm("Delete this issue? You can undo with Ctrl+Z.")){pushUndo("delete issue");const _delId=$("#iId").value;state.issues=state.issues.filter(i=>i.id!==_delId);state.issues.forEach(i=>{if(i.blockedBy===_delId)i.blockedBy=""});save();$("#dlg").close();render();toast("Issue deleted")}};
+$("#btnCancel").onclick=()=>$("#dlg").close();
+$("#btnDuplicate").onclick=()=>{const i=state.issues.find(x=>x.id===$("#iId").value);if(!i)return;pushUndo("duplicate issue");
+ const copy=JSON.parse(JSON.stringify(i));copy.id=uid();copy.title=(copy.title+" (copy)").slice(0,140);copy.created=copy.updated=Date.now();copy.archived=false;
+ logHist(copy,"Duplicated");state.issues.unshift(copy);save();$("#dlg").close();render();toast("Duplicated — Ctrl+Z to undo");};
+$("#btnArchive").onclick=()=>{const i=state.issues.find(x=>x.id===$("#iId").value);if(!i)return;pushUndo(i.archived?"unarchive":"archive");
+ i.archived=!i.archived;logHist(i,i.archived?"Archived":"Unarchived");save();$("#dlg").close();render();toast(i.archived?"Archived":"Unarchived");};
+$("#btnNew").onclick=newIssue;
+$("#btnProject").onclick=()=>{const name=prompt("Project name");if(!name)return;const goal=prompt("Project goal (optional)")||"";
+ const colors=["#7c6cff","#22d3ee","#34d399","#fbbf24","#fb7185"];state.projects.push({id:uid(),name,goal,color:colors[state.projects.length%colors.length]});save();render();toast("Project created")};
+$("#views").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){view=b.dataset.view;$("#sidebar")?.classList.remove("open");render()}});
+["q","fStatus","fPriority","fAssignee","fLabel","sort"].forEach(id=>$("#"+id).addEventListener("input",render));
+$("#btnExport").onclick=()=>download("sprintline-export.json",JSON.stringify({app:"sprintline",version:2,exportedAt:new Date().toISOString(),data:state},null,2));
+$("#btnCSV").onclick=()=>{const rows=[["id","title","status","priority","project","assignee","labels","estimate","due"],
+ ...filtered().map(i=>[i.id,i.title,i.status,i.priority,proj(i.project)?.name||"",i.assignee,i.labels.join(";"),i.estimate,i.due])]; /* csvCell neutralises spreadsheet formulas */
+ download("sprintline-issues.csv",rows.map(r=>r.map(csvCell).join(",")).join("\n"),"text/csv");};
+$("#btnImport").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{try{const f=e.target.files[0]; if(!f)return; if(f.size>2_000_000)throw new Error("too large");
+ const _raw=JSON.parse(await f.text());const data=normalizeState(_raw&&_raw.app==="sprintline"&&_raw.data?_raw.data:_raw);
+ if(!confirm("Replace current workspace with this import? (Ctrl+Z can undo)"))return;
+ pushUndo("import workspace"); state=data;projectFilter="";selected.clear();save();render();toast("Workspace imported & sanitised")}
+ catch{alert("Import failed: expected a Sprintline JSON export under 2 MB.")}e.target.value=""};
+$("#btnImportCsv").onclick=()=>$("#fileCsv").click();
+$("#fileCsv").onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw new Error("too large");
+  const items=csvToIssues(await f.text());if(!items.length)throw new Error("no rows");
+  if(!confirm("Import "+items.length+" issue(s) from CSV? (Ctrl+Z can undo)"))return;
+  pushUndo("import CSV issues");
+  items.forEach(it=>{if(it.projectName&&!state.projects.some(p=>p.name.toLowerCase()===it.projectName.toLowerCase()))
+    state.projects.push({id:uid(),name:it.projectName.slice(0,120),goal:"",color:"#22d3ee"});
+   const pr=state.projects.find(p=>p.name.toLowerCase()===String(it.projectName).toLowerCase());
+   state.issues.unshift({id:uid(),created:Date.now(),updated:Date.now(),comments:[],checklist:[],blockedBy:"",archived:false,cycle:"Current",
+    history:[{text:"Imported from CSV",at:Date.now()}],...it,project:pr?pr.id:it.project});});
+  save();render();toast(items.length+" issue(s) imported from CSV");}
+ catch(err){alert("CSV import failed: "+err.message+". Expected a header row with a title column (title,status,priority,project,assignee,labels,estimate,due).");}
+ e.target.value="";};
+$("#btnSeed").onclick=()=>{if(confirm("Replace current data with the demo workspace?")){pushUndo("reset demo");state=seed();projectFilter="";save();render();toast("Demo restored")}};
+$("#showArchived").addEventListener("change",render);
+$("#btnUndo").onclick=undo;
+$("#btnArchiveDone").onclick=()=>{const n=state.issues.filter(i=>i.status==="Done"&&!i.archived).length;if(!n)return toast("No done issues to archive");
+ if(confirm("Archive "+n+" done issue(s)?")){pushUndo("archive done");state.issues.forEach(i=>{if(i.status==="Done")i.archived=true});save();render();toast(n+" archived — Ctrl+Z to undo");}};
+$("#btnSaveView").onclick=()=>{const name=prompt("Name this view");if(!name)return;
+ state.savedViews=state.savedViews||[];state.savedViews.push({id:uid(),name:name.slice(0,80),view,q:$("#q").value,status:$("#fStatus").value,priority:$("#fPriority").value,assignee:$("#fAssignee").value,label:$("#fLabel").value,sort:$("#sort").value,project:projectFilter});
+ save();render();toast("View saved");};
+function openPalette(){$("#cmdDlg").showModal();$("#cmdQ").value="";drawPalette("");$("#cmdQ").focus();}
+function drawPalette(q){q=q.toLowerCase();
+ const acts=[["New issue",()=>newIssue()],["Go to board",()=>{view="board";render()}],["Go to triage",()=>{view="triage";render()}],
+  ["Go to insights",()=>{view="insights";render()}],["Go to roadmap",()=>{view="roadmap";render()}],["Undo last change",undo],
+  ["Archive done issues",()=>$("#btnArchiveDone").click()],["Export JSON",()=>$("#btnExport").click()]];
+ const items=[...acts.map(a=>({label:"⚡ "+a[0],fn:a[1]})),
+  ...state.projects.map(p=>({label:"▦ Project: "+p.name,fn:()=>{projectFilter=p.id;render()}})),
+  ...state.issues.filter(i=>!i.archived).slice(0,200).map(i=>({label:"● "+i.title+" — "+i.status,fn:()=>openIssue(i.id)}))];
+ const hits=items.filter(x=>!q||x.label.toLowerCase().includes(q)).slice(0,30);
+ $("#cmdList").innerHTML=hits.map((h,i)=>`<button class="cmdItem" data-cmd="${i}" role="option">${esc(h.label)}</button>`).join("")||'<p class="sub">No matches</p>';
+ $("#cmdList").querySelectorAll("[data-cmd]").forEach(b=>b.onclick=()=>{$("#cmdDlg").close();hits[+b.dataset.cmd].fn();});}
+$("#btnPalette").onclick=openPalette;
+$("#cmdClose").onclick=()=>$("#cmdDlg").close();
+$("#cmdQ").addEventListener("input",e=>drawPalette(e.target.value));
+$("#cmdQ").addEventListener("keydown",e=>{if(e.key==="Enter"){$("#cmdList .cmdItem")?.click();}});
+document.addEventListener("keydown",e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openPalette();return;}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();undo();return;}
+ const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+ if(e.key==="Escape"&&$("#dlg").open)$("#dlg").close();
+ if(typing)return;
+ if(e.key==="/"){e.preventDefault();$("#q").focus()}
+ else if(e.key.toLowerCase()==="n")newIssue();
+ else if(e.key.toLowerCase()==="b"){view="board";render()}
+ else if(e.key.toLowerCase()==="l"){view="list";render()}
+ else if(e.key.toLowerCase()==="i"){view="insights";render()}
+ else if(e.key.toLowerCase()==="t"){view="triage";render()}
+ else if(e.key.toLowerCase()==="r"){view="roadmap";render()}
+ else if(e.key.toLowerCase()==="j"||e.key.toLowerCase()==="k"){const cards=[...document.querySelectorAll("[data-id]")];
+  if(!cards.length)return;const cur=cards.indexOf(document.activeElement);
+  const next=e.key.toLowerCase()==="j"?Math.min(cards.length-1,cur+1):Math.max(0,cur<0?0:cur-1);
+  cards[next].focus();cards[next].scrollIntoView({block:"nearest"});}});
+
+const _navBtn=$("#btnNav");if(_navBtn)_navBtn.onclick=()=>{const sb=$("#sidebar"),open=sb.classList.toggle("open");_navBtn.setAttribute("aria-expanded",String(open));};
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+save();render();
+</script></body></html>
